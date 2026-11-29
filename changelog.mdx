@@ -8,6 +8,17 @@ These are the release notes for the Iris Code VS Code extension, the JetBrains p
 
 ---
 
+## v1.45.0 - 2026-11-29
+
+The package check in your editor now offers to protect your coding agent too. Core and the MCP package are unchanged; CLI 1.35.0 carries one small change.
+
+### Added
+
+- **Protect my agent**, from the [package check notice](/agents/package-guard#protecting-your-coding-agent-too). When the editor warns about a package, or after the first check you allow, it offers to install the agent hook, so your coding agent's installs and file changes are checked too. A check that comes back clean offers it once per project, only where the project shows signs of a coding agent. It uses the usual install confirmation, so nothing changes without your yes.
+- It is not offered where an agent already has the hook (an out-of-date hook is offered as an update), and **Don't ask again** or removing the hook stops it for that project in both VS Code and JetBrains IDEs.
+
+---
+
 ## v1.44.1 - 2026-11-23
 
 Two fixes for the pre-push hook. Core and the MCP package are unchanged; CLI 1.34.1 carries the second fix.

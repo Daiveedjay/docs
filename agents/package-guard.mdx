@@ -290,6 +290,16 @@ The notice needs network lookups. If this machine has not answered that question
 
 Close the dialog and it asks again next session. In VS Code, **Don't ask again** stops it. The answer is shared with `iris install` and the agent hook.
 
+### Protecting your coding agent too
+
+The notice checks packages after they reach a manifest. A coding agent installs packages too, and the agent hook checks them before they are installed. So the notice offers **Protect my agent** at three moments:
+
+- beside a warning about a package
+- after the first check you allowed, whatever the result
+- once per project, when a check comes back clean and the project shows signs of a coding agent, such as a `CLAUDE.md` file or a `.cursor` folder
+
+The button opens the usual agent hook install, so you choose the agents and confirm before any file changes. The offer is not made when an agent in the project already has the hook (an out-of-date hook is offered as an update instead), in the first minute after installing Iris Code, or after **Don't ask again**. Removing the hook also counts as an answer, so it is not offered again in that project. In JetBrains IDEs the offer is a dialog, and **Cancel** stops it for the project. VS Code and JetBrains IDEs share these answers.
+
 ## Before a push
 
 <Note>
@@ -410,4 +420,4 @@ iris hook agent uninstall
 
 Or run **Iris Code: Remove the Package Guard Hook** in either editor. Only Iris Code's own entry and
 launcher are removed; other hooks in the same files are left alone, and a settings file that held
-nothing else is deleted.
+nothing else is deleted. After a removal, the editors stop offering to install the hook in that project.
