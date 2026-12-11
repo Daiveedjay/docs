@@ -746,6 +746,37 @@ iris hook build uninstall
 
 ---
 
+### iris protect
+
+Protects every coding agent on this machine with one command. Iris Code finds the installed agents
+and adds the [package guard](/agents/package-guard#protecting-every-agent-on-this-machine) hook to
+each one's personal settings, so every project they open is checked. Nothing is added to any
+project. Free.
+
+| Command | Description |
+| --- | --- |
+| `iris protect` | List the agents found, confirm, then protect each one that supports it |
+| `iris protect --status` | Show which agents are found and protected, and any that need repair |
+| `iris protect --remove` | Remove only Iris Code's entries and launchers |
+
+Options:
+
+- `--target` with `claude`, `cursor`, `codex`, `copilot`, `gemini`, `antigravity`, a comma-separated list of them, or `all`. Without it, every agent found is protected. Windsurf is protected per project only.
+- `--protect-files` to protect `.env` files, CI configuration and lockfiles in every project, not just projects with an `.irisconfig.json`.
+- `--dry-run` to list what would change without writing anything.
+- `--yes` to skip the confirmation. Needed when no terminal is attached.
+
+```bash
+# See what would change
+iris protect --dry-run
+
+# Protect every agent found
+iris protect
+
+# Remove it again
+iris protect --remove
+```
+
 ### iris auth
 
 Signs you in, shows your sign-in status and signs you out. Signing in lets the CLI use your Pro licence.

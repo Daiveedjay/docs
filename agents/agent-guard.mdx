@@ -49,6 +49,16 @@ In VS Code, run **Iris Code: Check Packages Before Agents Install Them** from th
 
 If you installed the hook with an earlier version of Iris Code, it still checks packages but does not yet see file edits. The sidebar's **Hooks** section shows **Update available**; select **Update**, or run `iris hook agent install` again. Reinstalling replaces Iris Code's own entries and never adds a second one. Until you update, [project rules](/agents/project-rules) leave out the protected-files section, and the command tells you why.
 
+### With machine-wide protection
+
+[`iris protect`](/agents/package-guard#protecting-every-agent-on-this-machine) adds the hook to each
+coding agent's personal settings, so it runs in every project on the machine. There it still stops
+scripts piped from the internet everywhere. It protects `.env` files, CI configuration, lockfiles and
+Iris Code settings only in projects with an `.irisconfig.json`, which uses that project's own
+`agentGuard` settings.
+
+To protect those files in every project, run `iris protect --protect-files`.
+
 ## Configuration
 
 Settings live under `agentGuard` in `.irisconfig.json`. Leave a group out to keep its default:

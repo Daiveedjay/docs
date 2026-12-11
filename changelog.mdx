@@ -8,6 +8,22 @@ These are the release notes for the Iris Code VS Code extension, the JetBrains p
 
 ---
 
+## v1.46.0 - 2026-12-11
+
+One command now protects every coding agent on your computer. Core and the MCP package are unchanged; CLI 1.36.0 adds `iris protect`.
+
+### Added
+
+- **[Protect every agent on this machine](/agents/package-guard#protecting-every-agent-on-this-machine).** `iris protect`, or **Iris Code: Protect Every Agent on This Machine** in VS Code and JetBrains IDEs, finds Claude Code, Cursor, Codex, GitHub Copilot, Gemini CLI and the Antigravity CLI and adds the Iris Code hook to each one's personal settings. Every project those agents open is checked, including projects you clone later, and nothing is added to any project. Windsurf is still protected per project.
+- In every project it checks packages before they are installed and stops scripts piped from the internet. `.env` files, CI configuration and lockfiles are protected in projects set up with Iris Code, or in every project with `--protect-files`. A project with its own Iris Code hook keeps using that one.
+- `iris protect --status` shows what is protected and anything that needs repair, and `iris protect --remove` takes out only Iris Code's entries.
+
+### Fixed
+
+- The Codex setup note no longer asks you to add `hooks = true` under `[features]`: Codex hooks are on by default now. Codex still asks you to approve a new hook in `/hooks`.
+
+---
+
 ## v1.45.0 - 2026-11-29
 
 The package check in your editor now offers to protect your coding agent too. Core and the MCP package are unchanged; CLI 1.35.0 carries one small change.

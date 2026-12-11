@@ -128,8 +128,8 @@ checked. Run the install command again to update it; your other settings are kep
 
 Some agents need one step of their own before a project hook runs:
 
-- **Codex** runs hooks only when they are switched on. Add `hooks = true` under `[features]` in
-  `~/.codex/config.toml`, then approve the project hook once with `/hooks`.
+- **Codex** holds back a new hook until you approve it. Open `/hooks` in Codex and approve the
+  Iris Code hook once. Codex asks again when an Iris Code update changes the hook.
 - **GitHub Copilot**: one file serves Copilot CLI, the Copilot cloud agent and VS Code agent mode. The
   cloud agent reads hooks from the default branch, so there it applies once the file is merged.
 - **Gemini CLI** asks once before it runs a new or changed project hook.
@@ -188,6 +188,102 @@ It also recognises installs that name no package and install a whole project: `n
 
 An install from a git URL, a tarball or a local path cannot be looked up in a registry, so it is
 reported as `unchecked` rather than ignored.
+
+## Protecting every agent on this machine
+
+The project hook above protects one project at a time. If you work in many projects, `iris protect`
+protects every coding agent on your computer with one command. Iris Code adds its hook to each
+agent's personal settings, so every project the agent opens is checked, including projects you clone
+later. Nothing is added to any project. It is free.
+
+<CodeGroup>
+
+```bash CLI
+iris protect
+```
+
+```text VS Code
+Command palette → Iris Code: Protect Every Agent on This Machine
+```
+
+```text JetBrains
+Find Action → Iris Code: Protect Every Agent on This Machine
+```
+
+</CodeGroup>
+
+Iris Code first lists the coding agents it finds and how it knows each one is there, such as a
+command on your PATH or the agent's own settings file. It lists every supported agent, found or not,
+so you can see what it did not find. Then it asks before it changes anything.
+
+### What it checks in each project
+
+In every project the agents open, the machine-wide hook:
+
+- checks every package before the agent installs it, as the project hook does
+- stops a script being piped from the internet straight into a shell (`curl ... | sh`)
+
+It protects `.env` files, CI configuration and lockfiles only in projects set up with Iris Code,
+meaning projects with an `.irisconfig.json`. Agents edit those files as everyday work, so a question
+about them in an unrelated project would get in the way. To protect them in every project too, run
+`iris protect --protect-files` or choose **Protect agents and files everywhere** in VS Code.
+
+A project with its own Iris Code hook keeps using that one, and the machine-wide hook steps aside.
+This stops a command being checked twice, and keeps your team's committed settings in charge.
+
+When the machine-wide hook blocks or questions something, its message ends with "This check comes
+from Iris Code machine-wide protection", so you can tell where it came from in any project.
+
+### Where it is written
+
+| Agent | Personal settings file | Moved by |
+| --- | --- | --- |
+| Claude Code | `~/.claude/settings.json` | `CLAUDE_CONFIG_DIR` |
+| Cursor | `~/.cursor/hooks.json` | |
+| Codex | `~/.codex/hooks.json` | `CODEX_HOME` |
+| GitHub Copilot | `~/.copilot/hooks/iris-guard-user.json` | `COPILOT_HOME` |
+| Gemini CLI | `~/.gemini/settings.json` | `GEMINI_CLI_HOME` |
+| Antigravity CLI | `~/.gemini/config/hooks.json` | |
+
+Each also gets a launcher, `hooks/iris-guard-user.cjs`, in the same folder. The hook command uses
+the launcher's full path, because a personal file belongs to one machine. Your other settings in
+these files are kept, and running `iris protect` again changes nothing.
+
+Each agent may still need one step before the hook runs:
+
+- **Claude Code** runs it once you trust the folder you open, through its usual trust question.
+- **Codex** holds the new hook until you approve it in `/hooks`.
+- **Gemini CLI** runs it only in folders you have trusted.
+- **GitHub Copilot** runs it in Copilot CLI and VS Code agent mode.
+- **Antigravity** runs it in the `agy` command-line tool.
+
+### What it cannot protect
+
+- **Windsurf and Devin Desktop** do not document where a personal hook file goes, so they are listed
+  as found but not protected. Protect them per project with `iris hook agent install --target windsurf`.
+- **The Antigravity IDE** may not run hooks, so on its own it is listed as found but not protected.
+- **The Copilot cloud agent** reads hooks only from the repository, so it needs the project install.
+- **An organisation policy** can allow only hooks set by the organisation, in Claude Code, Codex and
+  Copilot. Iris Code cannot see that policy. If the hook never runs, check with whoever manages it.
+
+If Iris Code is later removed from the machine, the hooks let every command through. GitHub Copilot
+is the exception to watch: it refuses every tool when a hook cannot start. That happens only if the
+launcher file is deleted by hand while its settings entry stays, so `iris protect --status` and the
+sidebar both report that case as **needs repair**.
+
+### Checking and removing it
+
+```bash
+iris protect --status   # what is found and protected, and what needs repair
+iris protect --remove   # removes only Iris Code's entries and launchers
+```
+
+In the editors, run **Iris Code: Remove Machine-Wide Agent Protection**. Removal takes out only Iris
+Code's own entries, then its launchers, and leaves your settings files as they were before. Project
+hooks are not affected, and the guard in `~/.iris/bin` stays because project hooks use it too.
+
+In the sidebar, a project with no hook of its own shows **On this machine** in the Package guard row
+while the machine-wide hook covers it. The editors also stop offering to install a project hook there.
 
 ## Checking a package yourself
 
@@ -421,3 +517,6 @@ iris hook agent uninstall
 Or run **Iris Code: Remove the Package Guard Hook** in either editor. Only Iris Code's own entry and
 launcher are removed; other hooks in the same files are left alone, and a settings file that held
 nothing else is deleted. After a removal, the editors stop offering to install the hook in that project.
+
+To remove machine-wide protection, run `iris protect --remove`. See
+[Protecting every agent on this machine](#protecting-every-agent-on-this-machine).
